@@ -463,11 +463,172 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
 [data-bs-theme="dark"] .badge.bg-warning { background: rgba(242,252,74,.15) !important; color:#f2fc4a !important; }
 [data-bs-theme="dark"] .theme-float { color:#f2fc4a; }
 </style>
+
+<style id="sparkle-fx">
+/* =====================================================================
+   ✨ SPARKLE FX — เอฟเฟกต์วิบวับ  (ปิด/เปิดได้ด้วยปุ่ม ✦ มุมขวาล่าง)
+   ปิดทั้งหมดได้โดยเอา class "fx-on" ออกจาก <html>
+   ===================================================================== */
+
+/* ---- 1) ประกายเลื่อนผ่านหัวการ์ด ---- */
+.fx-glint { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; border-radius:inherit; }
+.fx-glint::before {
+    content:""; position:absolute; top:-30%; bottom:-30%; width:70px; left:-120px;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), rgba(242,252,74,.35), transparent);
+    transform: skewX(-20deg);
+}
+.fx-on .fx-glint::before { animation: fxGlint 6.5s ease-in-out infinite; }
+@keyframes fxGlint { 0%,55% { left:-120px; opacity:0; } 60% { opacity:1; } 100% { left:115%; opacity:0; } }
+
+/* ---- 2) ปุ่ม / การ์ดสถิติ / แท็บ : แสงวิ่งผ่านเมื่อ hover ---- */
+.fx-on .btn-primary, .fx-on .btn-success, .fx-on .btn-info, .fx-on .btn-warning,
+.fx-on .stat-card, .fx-on .dash-tab-btn.btn-primary { position:relative; overflow:hidden; }
+.fx-on .btn-primary::after, .fx-on .btn-success::after, .fx-on .btn-info::after, .fx-on .btn-warning::after,
+.fx-on .dash-tab-btn.btn-primary::after {
+    content:""; position:absolute; top:0; bottom:0; left:-80%; width:50%; pointer-events:none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+    transform: skewX(-20deg); transition: none;
+}
+.fx-on .btn-primary:hover:not(:disabled)::after, .fx-on .btn-success:hover:not(:disabled)::after,
+.fx-on .btn-info:hover:not(:disabled)::after, .fx-on .btn-warning:hover:not(:disabled)::after,
+.fx-on .dash-tab-btn.btn-primary:hover::after { left:130%; transition: left .75s ease; }
+
+.fx-on .stat-card .fx-shine {
+    position:absolute; top:-20%; bottom:-20%; width:60px; left:-90px; pointer-events:none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg);
+    animation: fxGlint 8s ease-in-out infinite;
+}
+.fx-on .stat-card:nth-child(2) .fx-shine { animation-delay: 1.2s; }
+.fx-on .stat-card:nth-child(3) .fx-shine { animation-delay: 2.4s; }
+
+/* ---- 3) หัวข้อในหัวการ์ด: ประกายเต้นระยิบ ---- */
+.fx-on .card-header h4::after, .fx-on .card-header h5::after {
+    content:"✦"; display:inline-block; margin-left:.45em; font-size:.7em; color:#fff;
+    text-shadow:0 0 8px #f2fc4a, 0 0 16px #cde654; animation: fxTwinkle 2.4s ease-in-out infinite;
+}
+@keyframes fxTwinkle { 0%,100% { opacity:.25; transform: scale(.6) rotate(0); } 50% { opacity:1; transform: scale(1.15) rotate(90deg); } }
+
+/* ---- 4) ดาวระยิบระยับเต็มพื้นหลัง ---- */
+#fxStars { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+#fxStars i {
+    position:absolute; font-style:normal; line-height:1; color:#72aa2d; opacity:0;
+    text-shadow:0 0 6px rgba(205,230,84,.9);
+    animation: fxStar var(--d,4s) ease-in-out var(--delay,0s) infinite;
+}
+[data-bs-theme="dark"] #fxStars i { color:#cde654; text-shadow:0 0 8px rgba(242,252,74,.8); }
+body:has(#mainNav.d-none) #fxStars i { color:#fff; text-shadow:0 0 8px rgba(242,252,74,.95); }
+@keyframes fxStar { 0%,100% { opacity:0; transform: scale(.3) rotate(0deg); } 50% { opacity:var(--o,.7); transform: scale(1) rotate(180deg); } }
+html:not(.fx-on) #fxStars { display:none; }
+
+/* ---- 5) ประกายตามเมาส์ + ระเบิดประกายตอนคลิก/สำเร็จ ---- */
+.fx-p {
+    position:fixed; left:0; top:0; z-index:2147483000; pointer-events:none; line-height:1; font-style:normal;
+    text-shadow:0 0 4px rgba(23,99,15,.65), 0 0 10px currentColor; will-change: transform, opacity;
+    animation: fxFly var(--t,.8s) cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes fxFly {
+    0%   { opacity:1; transform: translate(var(--x0), var(--y0)) scale(.3) rotate(0deg); }
+    20%  { opacity:1; transform: translate(calc(var(--x0) + var(--dx)*.25), calc(var(--y0) + var(--dy)*.25)) scale(1.1) rotate(60deg); }
+    100% { opacity:0; transform: translate(calc(var(--x0) + var(--dx)), calc(var(--y0) + var(--dy))) scale(.2) rotate(240deg); }
+}
+
+/* ---- 6) ปุ่มเปิด/ปิดเอฟเฟกต์ ---- */
+#fxToggle {
+    position:fixed; right:16px; bottom:16px; z-index:1040; width:44px; height:44px; border-radius:50%; border:0;
+    background: linear-gradient(135deg,#17630f,#4aa02c); color:#f2fc4a; font-size:20px; line-height:1;
+    box-shadow:0 8px 22px rgba(23,99,15,.45), 0 0 0 3px rgba(205,230,84,.7); cursor:pointer; transition: transform .2s, opacity .2s;
+}
+#fxToggle:hover { transform: scale(1.12) rotate(15deg); }
+html:not(.fx-on) #fxToggle { opacity:.55; filter:grayscale(.7); }
+.fx-on #fxToggle span { display:inline-block; animation: fxTwinkle 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { #fxStars, .fx-glint, .fx-shine, .fx-p { display:none !important; } }
+@media print { #fxStars, .fx-glint, .fx-shine, .fx-p, #fxToggle { display:none !important; } }
+</style>
+
+<style id="theme-seg-css">
+/* ===== สวิตช์โหมดสว่าง ☀️ / โหมดมืด 🌙 แบบแท็บคลิก ===== */
+.theme-seg {
+    position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+    width: 76px; height: 38px; padding: 0; border-radius: 999px; box-sizing: border-box;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.38);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.18); transition: background .3s, border-color .3s;
+}
+.theme-seg::before {                       /* ตัวเลื่อนวงกลม */
+    content: ""; position: absolute; top: 3px; left: 3px; width: 34px; height: 30px; border-radius: 999px;
+    background: linear-gradient(135deg, #ffe066, #ffb703);
+    box-shadow: 0 3px 10px rgba(255,183,3,.55), 0 0 0 1px rgba(255,255,255,.35) inset;
+    transition: transform .35s cubic-bezier(.3,1.3,.5,1), background .3s, box-shadow .3s;
+}
+html[data-bs-theme="dark"] .theme-seg::before {
+    transform: translateX(34px);
+    background: linear-gradient(135deg, #3b4a66, #1c2536);
+    box-shadow: 0 3px 10px rgba(0,0,0,.5), 0 0 0 1px rgba(205,230,84,.35) inset;
+}
+.theme-seg .seg-btn {
+    position: relative; z-index: 1; flex: 1 1 0; height: 100%; padding: 0; border: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer; font-size: 15px; line-height: 1;
+    color: rgba(255,255,255,.75); border-radius: 999px; transition: color .25s, transform .25s;
+}
+.theme-seg .seg-btn:hover { transform: scale(1.12); }
+.theme-seg .seg-btn:focus-visible { outline: 2px solid #f2fc4a; outline-offset: 1px; }
+/* ไอคอนที่กำลังเลือก */
+html[data-bs-theme="light"] .theme-seg .seg-light { color: #fff; text-shadow: 0 0 8px rgba(255,140,0,.9); }
+html[data-bs-theme="light"] .theme-seg .seg-light i { animation: segSun 14s linear infinite; }
+html[data-bs-theme="dark"]  .theme-seg .seg-dark  { color: #fde68a; text-shadow: 0 0 8px rgba(253,230,138,.9); }
+html[data-bs-theme="dark"]  .theme-seg .seg-dark i { animation: segMoon 3.2s ease-in-out infinite; }
+@keyframes segSun  { to { transform: rotate(360deg); } }
+@keyframes segMoon { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+
+/* สวิตช์ลอยบนหน้า Login (ซ่อนเมื่อล็อกอินแล้ว เพราะมีในแถบเมนู) */
+.theme-seg.theme-float { position: fixed; top: 14px; right: 14px; z-index: 1040; display: none;
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); color: inherit;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 2px 6px rgba(0,0,0,.15); }
+body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
+[data-bs-theme="dark"] .theme-seg.theme-float { background: rgba(10,20,14,.55); border-color: rgba(205,230,84,.35); }
+</style>
+
+<style id="nav-center-css">
+/* ===== แท็บเมนูด้านบน: ข้อความอยู่กึ่งกลางกล่องของตัวเอง (แนวตั้ง + แนวนอน) ===== */
+#mainNav .navbar-nav .nav-item { display: flex; }
+#mainNav .navbar-nav .nav-link {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 50px; text-align: center; line-height: 1.3;
+}
+@media (min-width: 992px) {
+    #mainNav .navbar-nav { align-items: stretch; }      /* ทุกแท็บสูงเท่ากัน */
+}
+</style>
+
+<style id="auth-glow-css">
+/* ===== แสงวิ่งวนรอบกรอบ หน้าเข้าสู่ระบบ / สมัครสมาชิก (ช้า ๆ ~9 วินาที/รอบ) ===== */
+@property --fx-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.auth-box { position: relative; overflow: visible !important; }              /* ให้แสงโผล่นอกกรอบได้ */
+.auth-box > .card-header { border-radius: 28px 28px 0 0 !important; }        /* คงมุมโค้งของหัวการ์ด */
+
+.auth-box::before, .auth-box::after {
+    content: ""; position: absolute; inset: -6px; padding: 6px; border-radius: 34px;
+    pointer-events: none; z-index: -1; box-sizing: border-box;
+    background: conic-gradient(from var(--fx-angle),
+        transparent 0deg 60deg,
+        rgba(205,230,84,0) 60deg, rgba(205,230,84,.55) 120deg, #f2fc4a 160deg, #ffffff 172deg, transparent 174deg 240deg,
+        rgba(166,207,74,0) 240deg, rgba(166,207,74,.5) 300deg, #cde654 340deg, #ffffff 352deg, transparent 354deg 360deg);
+    /* ตัดให้เหลือเฉพาะเส้นกรอบ (วงแหวนหนา 6px) */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: authSpin 9s linear infinite;
+}
+.auth-box::after { filter: blur(9px); opacity: .85; }                         /* ชั้นเรืองแสงด้านหลัง */
+@keyframes authSpin { to { --fx-angle: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) { .auth-box::before, .auth-box::after { display: none; } }
+</style>
 </head>
 <body>
 
 <!-- ปุ่มสลับโทนสว่าง/มืด (หน้า Login) -->
-<button type="button" class="btn theme-toggle theme-float" onclick="toggleTheme()" title="Light / Dark" aria-label="Toggle light or dark theme"><i class="fa-solid fa-moon ico-moon"></i><i class="fa-solid fa-sun ico-sun"></i></button>
+<div class="theme-seg theme-float" role="tablist" aria-label="Light or dark theme"><button type="button" class="seg-btn seg-light" role="tab" onclick="setTheme('light')" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="setTheme('dark')" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
 
 <!-- 1. หน้า Auth -->
 <div id="authContainer" class="container">
@@ -575,7 +736,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
                 <img id="navAvatar" src="" alt="Avatar" class="nav-avatar" onclick="openProfileModal()" title="แก้ไขโปรไฟล์">
                 <span class="badge bg-warning text-dark px-3 py-2" id="userRoleBadge">User</span>
                 <span class="text-white small fw-bold cursor-pointer" id="currentUserNameDisplay" onclick="openProfileModal()"></span>
-                <button type="button" class="btn theme-toggle ms-2" onclick="toggleTheme()" title="Light / Dark" aria-label="Toggle light or dark theme"><i class="fa-solid fa-moon ico-moon"></i><i class="fa-solid fa-sun ico-sun"></i></button>
+                <div class="theme-seg ms-2" role="tablist" aria-label="Light or dark theme"><button type="button" class="seg-btn seg-light" role="tab" onclick="setTheme('light')" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="setTheme('dark')" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
                 <button class="btn btn-outline-light btn-sm ms-2 lang-btn-label" onclick="toggleLanguage()">TH</button>
                 <button class="btn btn-danger btn-sm" onclick="logout()" id="btnLogout">ออกจากระบบ</button>
             </div>
@@ -693,9 +854,13 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
                     <div class="sat-table-container">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                             <h5 class="fw-bold mb-0 text-primary" id="satTableTitle"><i class="fa-solid fa-calendar-check me-2"></i>รายการวันหยุดประจำวันเสาร์</h5>
-                            <button class="btn btn-success btn-sm shadow-sm admin-only" onclick="goToAddSatHoliday()">
-                                <i class="fa-solid fa-plus me-1"></i> <span id="btnGoAddSat">เพิ่มวันหยุดเสาร์</span>
-                            </button>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <label class="fw-bold text-secondary mb-0" for="satYearSelect" title="Year"><i class="fa-solid fa-calendar-days me-1"></i></label>
+                                <select id="satYearSelect" class="form-select form-select-sm fw-bold shadow-sm" style="width: 110px;" onchange="loadLeaves()"></select>
+                                <button class="btn btn-success btn-sm shadow-sm admin-only" onclick="goToAddSatHoliday()">
+                                    <i class="fa-solid fa-plus me-1"></i> <span id="btnGoAddSat">เพิ่มวันหยุดเสาร์</span>
+                                </button>
+                            </div>
                         </div>
                         <div class="table-responsive shadow-sm rounded-3">
                             <table class="table table-hover align-middle table-custom-header mb-0">
@@ -719,9 +884,13 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
                     <div class="dash-compact-container mx-auto">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                             <h5 class="fw-bold mb-0 text-primary" id="compTableTitle"><i class="fa-solid fa-hospital-user me-2"></i>รายการวันหยุดบริษัทประจำปี</h5>
-                            <button class="btn btn-success btn-sm shadow-sm admin-only" onclick="goToAddCompHoliday()">
-                                <i class="fa-solid fa-plus me-1"></i> <span id="btnGoAddComp">เพิ่มวันหยุดบริษัท</span>
-                            </button>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <label class="fw-bold text-secondary mb-0" for="compYearSelect" title="Year"><i class="fa-solid fa-calendar-days me-1"></i></label>
+                                <select id="compYearSelect" class="form-select form-select-sm fw-bold shadow-sm" style="width: 110px;" onchange="loadLeaves()"></select>
+                                <button class="btn btn-success btn-sm shadow-sm admin-only" onclick="goToAddCompHoliday()">
+                                    <i class="fa-solid fa-plus me-1"></i> <span id="btnGoAddComp">เพิ่มวันหยุดบริษัท</span>
+                                </button>
+                            </div>
                         </div>
                         <div class="table-responsive shadow-sm rounded-3">
                             <table class="table table-hover align-middle table-custom-header mb-0">
@@ -831,6 +1000,11 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
                             <input type="text" class="form-control bg-light fw-bold" id="satUserDisplayName" readonly>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold" for="satFormYear"><i class="fa-solid fa-calendar-days me-1"></i> ปีที่บันทึก / Year</label>
+                            <select id="satFormYear" class="form-select fw-bold" style="max-width: 160px;" onchange="jumpHolidayPickers('sat')"></select>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label class="form-label text-secondary fw-semibold" id="lblSatStartDate">เริ่มวันที่</label>
@@ -865,6 +1039,11 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
                     </div>
                     <form id="companyForm">
                         <input type="hidden" id="editingCompId" value="">
+
+                        <div class="mb-3">
+                            <label class="form-label text-secondary fw-semibold" for="compFormYear"><i class="fa-solid fa-calendar-days me-1"></i> ปีที่บันทึก / Year</label>
+                            <select id="compFormYear" class="form-select fw-bold" style="max-width: 160px;" onchange="jumpHolidayPickers('comp')"></select>
+                        </div>
 
                         <div class="row">
                             <div class="col-md-4 mb-3">
@@ -1774,6 +1953,62 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         loadLeaves();
     }
 
+    // ===== วันหยุดเสาร์ / วันหยุดบริษัท: แยกตามปี =====
+    const holidayYearPref = {}; // ปีที่ต้องการให้ dashboard แสดงหลังบันทึก (เช่น { satYearSelect: '2027' })
+
+    function getHolidayYear(item) {
+        const iso = parseDateToISO((item && (item.startDate || item.date)) || '');
+        const y = String(iso).substring(0, 4);
+        return /^\d{4}$/.test(y) ? y : '';
+    }
+
+    // สร้างตัวเลือกปี (ปีก่อนหน้า, ปีปัจจุบัน, ปีถัดไป + ทุกปีที่มีข้อมูล) และคืนค่าปีที่เลือก (default = ปีปัจจุบัน)
+    function buildHolidayYearSelect(selectId, items) {
+        const sel = document.getElementById(selectId);
+        const cy = new Date().getFullYear();
+        if (!sel) return String(cy);
+        const set = new Set([cy - 1, cy, cy + 1]);
+        items.forEach(it => { const y = parseInt(getHolidayYear(it), 10); if (y) set.add(y); });
+        const years = Array.from(set).sort((a, b) => b - a);
+        let chosen = holidayYearPref[selectId] || sel.value;
+        delete holidayYearPref[selectId];
+        if (!chosen || !set.has(parseInt(chosen, 10))) chosen = String(cy);
+        sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        sel.value = chosen;
+        return chosen;
+    }
+
+    function fillHolidayFormYear(kind, year) {
+        const sel = document.getElementById(kind + 'FormYear');
+        if (!sel) return;
+        const cy = new Date().getFullYear();
+        const set = new Set();
+        for (let y = cy - 3; y <= cy + 3; y++) set.add(y);
+        if (year) set.add(parseInt(year, 10));
+        const years = Array.from(set).sort((a, b) => b - a);
+        sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        sel.value = String(year || cy);
+    }
+
+    function jumpHolidayPickers(kind) {
+        const y = parseInt(document.getElementById(kind + 'FormYear').value, 10);
+        if (!y) return;
+        const startP = kind === 'sat' ? satStartPicker : compStartPicker;
+        const endP = kind === 'sat' ? satEndPicker : compEndPicker;
+        // ถ้ายังไม่ได้เลือกวันที่ ให้ปฏิทินเปิดที่ปีที่เลือก
+        if (!startP.selectedDates.length) startP.jumpToDate(new Date(y, 0, 1));
+        if (!endP.selectedDates.length) endP.jumpToDate(new Date(y, 0, 1));
+    }
+
+    // เรียกตอนเปิดฟอร์ม: ถ้าไม่ได้แก้ไขรายการเดิม ให้ปีในฟอร์ม = ปีที่ dashboard เลือกอยู่
+    function initHolidayFormYear(kind) {
+        const editingId = document.getElementById(kind === 'sat' ? 'editingSatId' : 'editingCompId').value;
+        if (editingId) return; // โหมดแก้ไขตั้งปีเองใน startEdit...
+        const dash = document.getElementById(kind + 'YearSelect');
+        fillHolidayFormYear(kind, dash && dash.value ? dash.value : String(new Date().getFullYear()));
+        jumpHolidayPickers(kind);
+    }
+
     function switchDashSubTab(tabName) {
         document.querySelectorAll('.dash-sub-view').forEach(el => el.classList.add('d-none'));
         document.querySelectorAll('.dash-tab-btn').forEach(btn => {
@@ -1816,9 +2051,11 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
             if (currentUser) {
                 document.getElementById('satUserDisplayName').value = `${currentUser.fullName} (${currentUser.dept || 'Admin'})`;
             }
+            initHolidayFormYear('sat');
         } else if (tabName === 'company') {
             document.getElementById('formSectionCompany').classList.remove('d-none');
             document.getElementById('tabBtnCompany').classList.add('active');
+            initHolidayFormYear('comp');
         }
     }
 
@@ -2819,6 +3056,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         }
 
         localStorage.setItem('saturdayHolidays', JSON.stringify(satHolidays));
+        holidayYearPref['satYearSelect'] = parseDateToISO(startRaw).substring(0, 4);
         syncToCloud();
         cancelSatEditMode();
         loadLeaves();
@@ -2832,6 +3070,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
 
         if (item) {
             document.getElementById('editingSatId').value = item.id;
+            fillHolidayFormYear('sat', getHolidayYear(item));
             satStartPicker.setDate(formatDateDisplay(item.startDate || item.date));
             satEndPicker.setDate(formatDateDisplay(item.endDate || item.date));
             document.getElementById('satDays').value = item.days || calculateDays(item.startDate || item.date, item.endDate || item.date);
@@ -2859,7 +3098,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
 
         if (currentUser) {
             document.getElementById('satUserDisplayName').value = `${currentUser.fullName} (${currentUser.dept || 'Admin'})`;
-        }
+        }        initHolidayFormYear('sat');
     }
 
     async function deleteSaturday(id) {
@@ -2920,6 +3159,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         }
 
         localStorage.setItem('companyHolidays', JSON.stringify(compHolidays));
+        holidayYearPref['compYearSelect'] = parseDateToISO(startRaw).substring(0, 4);
         syncToCloud();
         cancelCompEditMode();
         loadLeaves();
@@ -2933,6 +3173,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
 
         if (item) {
             document.getElementById('editingCompId').value = item.id;
+            fillHolidayFormYear('comp', getHolidayYear(item));
             compStartPicker.setDate(formatDateDisplay(item.startDate));
             compEndPicker.setDate(formatDateDisplay(item.endDate));
             document.getElementById('compDays').value = item.days || calculateDays(item.startDate, item.endDate);
@@ -2957,6 +3198,7 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         document.getElementById('editCompBadge').classList.add('d-none');
         document.getElementById('btnCancelCompEdit').classList.add('d-none');
         document.getElementById('btnSubmitComp').innerText = 'บันทึกวันหยุดบริษัท';
+        initHolidayFormYear('comp');
     }
 
     async function deleteCompany(id) {
@@ -3036,6 +3278,8 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         const saturdayTbody = document.getElementById('saturdayTableBody');
         if (saturdayTbody) {
             saturdayTbody.innerHTML = '';
+            const selSatYear = buildHolidayYearSelect('satYearSelect', satHolidays);
+            satHolidays = satHolidays.filter(it => getHolidayYear(it) === selSatYear);
             satHolidays.sort((a, b) => new Date(a.startDate || a.date) - new Date(b.startDate || b.date));
 
             if (satHolidays.length === 0) {
@@ -3072,6 +3316,8 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
         const companyTbody = document.getElementById('companyTableBody');
         if (companyTbody) {
             companyTbody.innerHTML = '';
+            const selCompYear = buildHolidayYearSelect('compYearSelect', compHolidays);
+            compHolidays = compHolidays.filter(it => getHolidayYear(it) === selCompYear);
             compHolidays.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
 
             if (compHolidays.length === 0) {
@@ -3824,11 +4070,141 @@ body:has(#mainNav.d-none)::after  { background: radial-gradient(circle,rgba(242,
     Object.assign(translations.en, { txtSecWork: "Employment", txtSecPersonal: "Personal Info" });
     Object.assign(translations.mm, { txtSecWork: "အလုပ်အချက်အလက်", txtSecPersonal: "ကိုယ်ရေးအချက်အလက်" });
 
-    function toggleTheme() {
-        var next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-bs-theme', next);
-        try { localStorage.setItem('whTheme', next); } catch (e) {}
+    function syncThemeSeg() {
+        var t = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        document.querySelectorAll('.theme-seg').forEach(function (seg) {
+            var l = seg.querySelector('.seg-light'), d = seg.querySelector('.seg-dark');
+            if (l) l.setAttribute('aria-selected', t === 'light');
+            if (d) d.setAttribute('aria-selected', t === 'dark');
+        });
     }
+    function setTheme(t) {
+        t = (t === 'dark') ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', t);
+        try { localStorage.setItem('whTheme', t); } catch (e) {}
+        syncThemeSeg();
+    }
+    function toggleTheme() {
+        setTheme(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
+    }
+    syncThemeSeg();
+</script>
+
+<script id="sparkle-fx-js">
+(function () {
+    var root = document.documentElement;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches; // มือถือ/ทัช: ไม่ทำประกายตามนิ้ว
+    var KEY = 'whFx';
+    var COLORS = ['#f2fc4a', '#cde654', '#ffffff', '#a6cf4a', '#ffe066'];
+    var SHAPES = ['✦', '✧', '✨', '✦', '★'];
+    var alive = 0, MAX = 60;
+
+    function enabled() { var v = null; try { v = localStorage.getItem(KEY); } catch (e) {} return v !== 'off' && !reduce; }
+    function apply(on) { root.classList.toggle('fx-on', on); }
+    apply(enabled());
+
+    // ---------- ดาวพื้นหลัง ----------
+    function buildStars() {
+        if (document.getElementById('fxStars')) return;
+        var box = document.createElement('div'); box.id = 'fxStars'; box.setAttribute('aria-hidden', 'true');
+        var n = window.innerWidth < 600 ? 14 : 26, h = '';
+        for (var i = 0; i < n; i++) {
+            var size = 8 + Math.random() * 14;
+            h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + size.toFixed(0) + 'px;' +
+                 '--d:' + (3 + Math.random() * 4).toFixed(1) + 's;--delay:' + (Math.random() * 6).toFixed(1) + 's;--o:' + (0.35 + Math.random() * 0.55).toFixed(2) + '">' +
+                 (Math.random() < 0.7 ? '✦' : '✧') + '</i>';
+        }
+        box.innerHTML = h; document.body.appendChild(box);
+    }
+
+    // ---------- ประกายวิ่งผ่านหัวการ์ด + การ์ดสถิติ ----------
+    function decorate() {
+        document.querySelectorAll('.card-header').forEach(function (h) {
+            if (!h.querySelector(':scope > .fx-glint')) { var g = document.createElement('span'); g.className = 'fx-glint'; g.setAttribute('aria-hidden', 'true'); h.insertBefore(g, h.firstChild); }
+        });
+        document.querySelectorAll('.stat-card').forEach(function (c) {
+            if (!c.querySelector(':scope > .fx-shine')) { var s = document.createElement('span'); s.className = 'fx-shine'; s.setAttribute('aria-hidden', 'true'); c.appendChild(s); }
+        });
+    }
+
+    // ---------- อนุภาคประกาย ----------
+    function spawn(x, y, opts) {
+        if (!root.classList.contains('fx-on') || alive >= MAX) return;
+        opts = opts || {};
+        var el = document.createElement('i');
+        el.className = 'fx-p';
+        el.textContent = SHAPES[(Math.random() * SHAPES.length) | 0];
+        var ang = opts.angle !== undefined ? opts.angle : Math.random() * Math.PI * 2;
+        var dist = (opts.dist || 30) * (0.5 + Math.random());
+        el.style.color = COLORS[(Math.random() * COLORS.length) | 0];
+        el.style.fontSize = ((opts.size || 10) + Math.random() * (opts.size || 10)).toFixed(0) + 'px';
+        el.style.setProperty('--x0', x + 'px'); el.style.setProperty('--y0', y + 'px');
+        el.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        el.style.setProperty('--dy', (Math.sin(ang) * dist + (opts.fall || 0)).toFixed(0) + 'px');
+        el.style.setProperty('--t', ((opts.time || 0.7) + Math.random() * 0.35).toFixed(2) + 's');
+        alive++;
+        el.addEventListener('animationend', function () { el.remove(); alive--; });
+        document.body.appendChild(el);
+    }
+    function burst(x, y, count, dist) { for (var i = 0; i < count; i++) spawn(x, y, { angle: (Math.PI * 2 * i) / count + Math.random() * 0.5, dist: dist || 70, size: 12, time: 0.8 }); }
+
+    // รอยเมาส์ (เฉพาะเมาส์ ไม่ใช่ทัช)
+    if (!coarse) {
+        var last = 0;
+        document.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            var now = performance.now(); if (now - last < 55) return; last = now;
+            spawn(e.clientX, e.clientY, { dist: 26, size: 8, fall: 22, time: 0.6 });
+        }, { passive: true });
+    }
+
+    // คลิกปุ่ม/แท็บ → ระเบิดประกาย
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('#fxToggle')) return;
+        if (e.target.closest('.btn, .nav-link, .dash-tab-btn, .stat-card')) burst(e.clientX, e.clientY, 9, 60);
+    }, true);
+
+    // บันทึกสำเร็จ (เสียงสำเร็จดัง) → ระเบิดประกายกลางจอ
+    function hookSuccess() {
+        if (typeof window.playAudioNotification !== 'function' || window.playAudioNotification.__fx) return;
+        var orig = window.playAudioNotification;
+        var wrapped = function (type) {
+            if (type === 'success') {
+                var w = window.innerWidth, h = window.innerHeight;
+                [[0.25, 0.35], [0.5, 0.28], [0.75, 0.35]].forEach(function (p, i) {
+                    setTimeout(function () { burst(w * p[0], h * p[1], 14, 110); }, i * 140);
+                });
+            }
+            return orig.apply(this, arguments);
+        };
+        wrapped.__fx = true; window.playAudioNotification = wrapped;
+    }
+
+    // ---------- ปุ่มเปิด/ปิด ----------
+    function buildToggle() {
+        if (document.getElementById('fxToggle')) return;
+        var b = document.createElement('button'); b.id = 'fxToggle'; b.type = 'button';
+        b.title = 'เปิด/ปิดเอฟเฟกต์วิบวับ'; b.setAttribute('aria-label', 'Toggle sparkle effects'); b.innerHTML = '<span>✦</span>';
+        b.addEventListener('click', function () {
+            var on = !root.classList.contains('fx-on');
+            try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {}
+            apply(on && !reduce);
+            if (on) { var r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 12, 70); }
+        });
+        document.body.appendChild(b);
+    }
+
+    function init() {
+        if (!reduce) { buildStars(); decorate(); }
+        buildToggle(); hookSuccess();
+        // หัวการ์ดอาจถูกสร้างภายหลัง → ตรวจซ้ำเมื่อมีการเปลี่ยน DOM (throttle)
+        var t = null;
+        new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; decorate(); }, 400); })
+            .observe(document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 </script>
 </body>
 </html>
