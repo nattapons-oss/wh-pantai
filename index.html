@@ -624,6 +624,181 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
 
 @media (prefers-reduced-motion: reduce) { .auth-box::before, .auth-box::after { display: none; } }
 </style>
+
+<style id="ui-dialog-css">
+/* ===== กล่องแจ้งเตือน / ยืนยัน / กรอกข้อมูล แบบใหม่ (แทน alert, confirm, prompt ของเบราว์เซอร์) ===== */
+.ui-dlg-overlay {
+    position: fixed; inset: 0; z-index: 2000000000; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(8,28,10,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    animation: uiOverlayIn .22s ease both;
+}
+.ui-dlg-overlay, .ui-dlg, .ui-dlg * { box-sizing: border-box; }
+.ui-dlg-overlay.closing { animation: uiOverlayOut .2s ease both; }
+.ui-dlg-overlay.closing .ui-dlg { animation: uiDlgOut .2s ease both; }
+@keyframes uiOverlayIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uiOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes uiDlgIn  { 0% { opacity: 0; transform: translateY(18px) scale(.9); } 60% { opacity: 1; transform: translateY(-3px) scale(1.015); } 100% { opacity: 1; transform: none; } }
+@keyframes uiDlgOut { to { opacity: 0; transform: translateY(10px) scale(.95); } }
+
+.ui-dlg {
+    --c1: #17630f; --c2: #72aa2d; --ic: #fff;
+    position: relative; width: 100%; max-width: 420px; border-radius: 26px; overflow: hidden;
+    background: #fff; color: #0f172a; text-align: center;
+    box-shadow: 0 30px 80px rgba(8,40,8,.5), 0 0 0 5px rgba(205,230,84,.55);
+    animation: uiDlgIn .42s cubic-bezier(.2,.85,.3,1.1) both;
+    font-family: 'Noto Sans Thai', 'Inter', 'Segoe UI', Tahoma, sans-serif;
+}
+.ui-dlg-head {
+    position: relative; height: 92px; background: linear-gradient(120deg, var(--c1), var(--c2)); overflow: hidden;
+}
+.ui-dlg-head::before { content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%; right: -60px; top: -100px; background: rgba(255,255,255,.16); }
+.ui-dlg-head::after  { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; left: -40px; bottom: -70px; background: rgba(255,255,255,.12); }
+.ui-dlg-spark { position: absolute; color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.9); animation: uiTwinkle 2.6s ease-in-out infinite; z-index: 1; }
+.ui-dlg-spark.s1 { left: 18%; top: 22%; font-size: 15px; }
+.ui-dlg-spark.s2 { right: 20%; top: 30%; font-size: 12px; animation-delay: .8s; }
+.ui-dlg-spark.s3 { left: 30%; bottom: 14%; font-size: 10px; animation-delay: 1.5s; }
+@keyframes uiTwinkle { 0%,100% { opacity: .2; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(90deg); } }
+
+.ui-dlg-icon {
+    position: relative; z-index: 2; width: 76px; height: 76px; margin: -40px auto 0; border-radius: 50%;
+    display: grid; place-items: center; color: var(--ic);
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    box-shadow: 0 0 0 6px #fff, 0 10px 24px rgba(0,0,0,.28);
+    animation: uiIconPop .55s .12s cubic-bezier(.2,1.5,.4,1) both;
+}
+.ui-dlg-icon svg { width: 40px; height: 40px; display: block; }
+@keyframes uiIconPop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.ui-dlg-success .ui-dlg-icon svg path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: uiDraw .45s .45s ease forwards; }
+@keyframes uiDraw { to { stroke-dashoffset: 0; } }
+.ui-dlg-error .ui-dlg-icon { animation: uiIconPop .55s .12s cubic-bezier(.2,1.5,.4,1) both, uiShake .5s .65s ease; }
+@keyframes uiShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.ui-dlg-warning .ui-dlg-icon { animation: uiIconPop .55s .12s cubic-bezier(.2,1.5,.4,1) both, uiWiggle 1.6s .7s ease-in-out 2; }
+@keyframes uiWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+
+.ui-dlg-body { padding: 14px 26px 6px; }
+.ui-dlg-title { margin: 6px 0 8px; font-size: 1.28rem; font-weight: 800; color: var(--c1); }
+.ui-dlg-msg { font-size: .98rem; line-height: 1.55; white-space: pre-line; word-break: break-word; color: #334155; }
+.ui-dlg-sub { margin-top: 6px; font-size: .82rem; color: #8a97a8; white-space: pre-line; }
+.ui-dlg-fields { margin-top: 14px; text-align: left; display: grid; gap: 10px; }
+.ui-dlg-fields label { display: block; font-size: .85rem; font-weight: 700; color: #4d6b3a; margin-bottom: 4px; }
+.ui-dlg-fields input {
+    width: 100%; padding: .6rem .85rem; border-radius: 12px; border: 2px solid #dbe8c8; background: #fcfef9; color: #0f172a;
+    font-size: 1rem; font-weight: 600; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.ui-dlg-fields input:focus { border-color: #72aa2d; box-shadow: 0 0 0 4px rgba(114,170,45,.22); background: #fff; }
+.ui-dlg-actions { display: flex; gap: 10px; justify-content: center; padding: 16px 26px 24px; }
+.ui-dlg-btn {
+    position: relative; overflow: hidden; flex: 1 1 0; max-width: 190px; min-width: 100px; border: 0; cursor: pointer;
+    padding: .7rem 1.2rem; border-radius: 14px; font-weight: 700; font-size: 1rem; font-family: inherit;
+    transition: transform .15s, box-shadow .2s, filter .2s;
+}
+.ui-dlg-btn:hover { transform: translateY(-2px); }
+.ui-dlg-btn:active { transform: translateY(0) scale(.97); }
+.ui-dlg-btn:focus-visible { outline: 3px solid rgba(114,170,45,.5); outline-offset: 2px; }
+.ui-dlg-btn.primary { color: #fff; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 8px 20px rgba(23,99,15,.35); }
+.ui-dlg-btn.primary:hover { filter: brightness(1.08); }
+.ui-dlg-btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -80%; width: 50%; transform: skewX(-20deg); background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); }
+.ui-dlg-btn.primary:hover::after { left: 130%; transition: left .7s ease; }
+.ui-dlg-btn.ghost { background: #eef3e6; color: #4d6b3a; }
+.ui-dlg-btn.ghost:hover { background: #e2ebd3; }
+.ui-dlg-warning .ui-dlg-btn.primary { color: #3b2a00; }
+.ui-dlg-bar { height: 5px; background: linear-gradient(90deg, var(--c1), var(--c2)); transform-origin: left; animation: uiBar var(--auto, 3.4s) linear forwards; }
+.ui-dlg:hover .ui-dlg-bar { animation-play-state: paused; }
+@keyframes uiBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* โทนสีตามประเภท */
+.ui-dlg-success { --c1: #17630f; --c2: #72aa2d; }
+.ui-dlg-error   { --c1: #b91c1c; --c2: #fb7185; }
+.ui-dlg-warning { --c1: #d97706; --c2: #fcd34d; --ic: #3b2a00; }
+.ui-dlg-warning .ui-dlg-title { color: #b45309; }
+.ui-dlg-info    { --c1: #0f766e; --c2: #2fb08a; }
+.ui-dlg-confirm { --c1: #17630f; --c2: #4aa02c; }
+.ui-dlg-danger  { --c1: #b91c1c; --c2: #f43f5e; }
+.ui-dlg-danger .ui-dlg-btn.primary { box-shadow: 0 8px 20px rgba(220,38,38,.38); }
+.ui-dlg-form    { --c1: #17630f; --c2: #72aa2d; }
+
+/* โหมดมืด */
+[data-bs-theme="dark"] .ui-dlg { background: #0e1c12; color: #e6eaf2; box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 5px rgba(114,170,45,.35); }
+[data-bs-theme="dark"] .ui-dlg-icon { box-shadow: 0 0 0 6px #0e1c12, 0 10px 24px rgba(0,0,0,.5); }
+[data-bs-theme="dark"] .ui-dlg-title { color: #cde654; }
+[data-bs-theme="dark"] .ui-dlg-warning .ui-dlg-title { color: #fcd34d; }
+[data-bs-theme="dark"] .ui-dlg-error .ui-dlg-title, [data-bs-theme="dark"] .ui-dlg-danger .ui-dlg-title { color: #fda4af; }
+[data-bs-theme="dark"] .ui-dlg-msg { color: #cbd5e1; }
+[data-bs-theme="dark"] .ui-dlg-sub { color: #8fa3b8; }
+[data-bs-theme="dark"] .ui-dlg-fields label { color: #b7e36a; }
+[data-bs-theme="dark"] .ui-dlg-fields input { background: #0c1a10; border-color: #27402a; color: #e6eaf2; }
+[data-bs-theme="dark"] .ui-dlg-fields input:focus { border-color: #8cc63f; background: #0c1a10; box-shadow: 0 0 0 4px rgba(140,198,63,.22); }
+[data-bs-theme="dark"] .ui-dlg-btn.ghost { background: #1a2b1d; color: #b7e36a; }
+[data-bs-theme="dark"] .ui-dlg-btn.ghost:hover { background: #22371f; }
+
+@media (max-width: 480px) { .ui-dlg-actions { flex-direction: column-reverse; } .ui-dlg-btn { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-dlg-bar { display: none; } }
+
+/* ===== v15: กล่องเล็กลง + แยกรูปแบบ/สีตามประเภท (อนุมัติ/บันทึก/แก้ไข/ลบ/รหัสผ่าน-สิทธิ์) ===== */
+.ui-dlg { max-width: 330px; border-radius: 20px; box-shadow: 0 18px 46px rgba(8,40,8,.42), 0 0 0 4px var(--ring, rgba(205,230,84,.55)); }
+.ui-dlg-head { height: 58px; }
+.ui-dlg-head::before { width: 130px; height: 130px; right: -40px; top: -72px; }
+.ui-dlg-head::after  { width: 80px; height: 80px; left: -26px; bottom: -48px; }
+.ui-dlg-spark.s1 { font-size: 11px; } .ui-dlg-spark.s2 { font-size: 9px; } .ui-dlg-spark.s3 { font-size: 8px; }
+.ui-dlg-icon { width: 54px; height: 54px; margin: -30px auto 0; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(0,0,0,.25); }
+.ui-dlg-icon svg { width: 28px; height: 28px; }
+.ui-dlg-body { padding: 8px 20px 2px; }
+.ui-dlg-title { margin: 4px 0 4px; font-size: 1.05rem; }
+.ui-dlg-msg { font-size: .88rem; line-height: 1.45; }
+.ui-dlg-sub { font-size: .75rem; margin-top: 3px; }
+.ui-dlg-fields { margin-top: 10px; gap: 8px; }
+.ui-dlg-fields label { font-size: .78rem; }
+.ui-dlg-fields input { padding: .45rem .7rem; font-size: .92rem; border-radius: 10px; }
+.ui-dlg-actions { padding: 12px 20px 16px; gap: 8px; }
+.ui-dlg-btn { padding: .5rem .9rem; font-size: .9rem; border-radius: 11px; min-width: 84px; max-width: 150px; }
+.ui-dlg-bar { height: 4px; }
+[data-bs-theme="dark"] .ui-dlg { box-shadow: 0 18px 46px rgba(0,0,0,.65), 0 0 0 4px var(--ring, rgba(114,170,45,.35)); }
+[data-bs-theme="dark"] .ui-dlg-icon { box-shadow: 0 0 0 4px #0e1c12, 0 6px 16px rgba(0,0,0,.5); }
+
+.ui-dlg-approve { --c1: #0369a1; --c2: #22d3ee; --ring: rgba(34,211,238,.5); }
+.ui-dlg-approve .ui-dlg-icon { border-radius: 30%; }
+.ui-dlg-approve .ui-dlg-btn.primary { box-shadow: 0 6px 16px rgba(3,105,161,.38); }
+.ui-dlg-save { --c1: #17630f; --c2: #72aa2d; --ring: rgba(205,230,84,.6); }
+.ui-dlg-edit { --c1: #c2410c; --c2: #fbbf24; --ring: rgba(251,191,36,.55); }
+.ui-dlg-edit .ui-dlg-btn.primary { box-shadow: 0 6px 16px rgba(234,88,12,.38); }
+.ui-dlg-edit .ui-dlg-icon { animation: uiIconPop .55s .12s cubic-bezier(.2,1.5,.4,1) both, uiWiggle 1.2s .7s ease-in-out 1; }
+.ui-dlg-delete, .ui-dlg-danger { --c1: #b91c1c; --c2: #fb7185; --ring: rgba(251,113,133,.55); }
+.ui-dlg-delete .ui-dlg-btn.primary { box-shadow: 0 6px 16px rgba(220,38,38,.4); }
+.ui-dlg-delete .ui-dlg-icon { animation: uiIconPop .55s .12s cubic-bezier(.2,1.5,.4,1) both, uiShake .5s .65s ease; }
+.ui-dlg-key { --c1: #6d28d9; --c2: #a78bfa; --ring: rgba(167,139,250,.55); }
+.ui-dlg-key .ui-dlg-btn.primary { box-shadow: 0 6px 16px rgba(109,40,217,.38); }
+.ui-dlg-key .ui-dlg-icon { border-radius: 30%; }
+[data-bs-theme="dark"] .ui-dlg-approve .ui-dlg-title { color: #67e8f9; }
+[data-bs-theme="dark"] .ui-dlg-edit .ui-dlg-title { color: #fcd34d; }
+[data-bs-theme="dark"] .ui-dlg-delete .ui-dlg-title { color: #fda4af; }
+[data-bs-theme="dark"] .ui-dlg-key .ui-dlg-title { color: #c4b5fd; }
+@media (max-width: 480px) { .ui-dlg { max-width: 300px; } .ui-dlg-btn { max-width: none; } }
+
+/* ===== v16: แบบเรียบ ไม่มีลูกเล่น — กรอบพอดีข้อความ ===== */
+.ui-dlg-head, .ui-dlg-spark { display: none !important; }
+.ui-dlg { width: auto; min-width: 250px; max-width: min(360px, 92vw); border-radius: 14px; border-top: 4px solid var(--c1);
+    box-shadow: 0 10px 30px rgba(15,23,42,.22); animation: uiDlgIn .25s ease both; }
+.ui-dlg-icon { width: 44px; height: 44px; margin: 18px auto 0; border-radius: 50%; color: var(--c1);
+    background: color-mix(in srgb, var(--c1) 12%, #fff); box-shadow: none; animation: none !important; }
+.ui-dlg-approve .ui-dlg-icon, .ui-dlg-key .ui-dlg-icon { border-radius: 50%; }
+.ui-dlg-icon svg { width: 24px; height: 24px; }
+.ui-dlg-success .ui-dlg-icon svg path { animation: none; stroke-dashoffset: 0; }
+.ui-dlg-body { padding: 10px 22px 0; }
+.ui-dlg-title { font-size: 1rem; font-weight: 700; margin: 2px 0 4px; color: var(--c1); }
+.ui-dlg-warning .ui-dlg-title { color: #b45309; }
+.ui-dlg-msg { font-size: .88rem; }
+.ui-dlg-actions { padding: 14px 22px 18px; }
+.ui-dlg-btn { flex: 0 1 auto; min-width: 96px; padding: .45rem 1.3rem; border-radius: 8px; }
+.ui-dlg-btn:hover { transform: none; }
+.ui-dlg-btn.primary { background: var(--c1); box-shadow: none !important; }
+.ui-dlg-btn.primary::after { display: none; }
+.ui-dlg-warning .ui-dlg-btn.primary { color: #fff; }
+.ui-dlg-warning { --c1: #d97706; }
+.ui-dlg-bar { height: 3px; background: var(--c1); opacity: .5; }
+[data-bs-theme="dark"] .ui-dlg { box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+[data-bs-theme="dark"] .ui-dlg-icon { background: color-mix(in srgb, var(--c2) 18%, #0e1c12); color: var(--c2); box-shadow: none; }
+@media (max-width: 480px) { .ui-dlg { max-width: 92vw; } .ui-dlg-btn { max-width: none; } }
+</style>
 </head>
 <body>
 
@@ -2696,7 +2871,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
         const msg = acc
             ? `ลบพนักงาน "${emp.name}" และบัญชีผู้ใช้ "${acc.username}" ใช่หรือไม่?\n(ประวัติการลาเดิมจะยังอยู่)`
             : 'คุณต้องการลบรายชื่อพนักงานนี้ใช่หรือไม่?';
-        if (!confirm(msg)) return;
+        if (!(await showConfirm(msg, { danger: true }))) return;
         emps = emps.filter(x => String(x.id) !== String(id));
         localStorage.setItem('employees', JSON.stringify(emps));
         if (acc) {
@@ -2734,7 +2909,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
         }
     }
 
-    function resetUserPassword(username) {
+    async function resetUserPassword(username) {
         if (!currentUser || currentUser.role !== 'admin') {
             playAudioNotification('error');
             alert('เฉพาะ Admin เท่านั้นที่สามารถรีเซ็ตรหัสผ่านได้ / Admin only');
@@ -2745,7 +2920,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
         let uIdx = users.findIndex(u => String(u.username || '').trim().toLowerCase() === String(username || '').trim().toLowerCase());
 
         if (uIdx !== -1) {
-            const newPassword = prompt(`กรอกรหัสผ่านใหม่สำหรับ Username: "${username}"`, "123456");
+            const newPassword = await showPrompt(`กรอกรหัสผ่านใหม่สำหรับ Username: "${username}"`, "123456", { title: 'รีเซ็ตรหัสผ่าน', icon: 'key' });
             
             if (newPassword !== null && newPassword.trim() !== "") {
                 users[uIdx].password = String(newPassword.trim());
@@ -2771,20 +2946,24 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
         let emp = emps.find(e => String(e.id) === String(empId));
 
         if (emp) {
-            const yearStr = prompt(`กำหนดโควต้าของปีใด? (ค.ศ.) สำหรับ ${emp.name}:`, String(new Date().getFullYear()));
+            const yearStr = await showPrompt(`กำหนดโควต้าของปีใด? (ค.ศ.) สำหรับ ${emp.name}:`, String(new Date().getFullYear()), { title: 'กำหนดโควต้าวันลา', type: 'number' });
             if (yearStr === null) return;
             const qYear = String(parseInt(yearStr, 10) || '');
             if (!/^\d{4}$/.test(qYear)) { alert('ปีไม่ถูกต้อง / Invalid year'); return; }
             const currentQ = getQuotaForYear(emp, qYear);
 
-            const sickStr = prompt(`ปี ${qYear} — กำหนดโควต้า "ลาป่วย" (วัน) สำหรับ ${emp.name}:`, currentQ.sick);
-            if (sickStr === null) return;
-
-            const personalStr = prompt(`ปี ${qYear} — กำหนดโควต้า "ลากิจ" (วัน) สำหรับ ${emp.name}:`, currentQ.personal);
-            if (personalStr === null) return;
-
-            const vacationStr = prompt(`ปี ${qYear} — กำหนดโควต้า "ลาพักร้อน" (วัน) สำหรับ ${emp.name}:`, currentQ.vacation);
-            if (vacationStr === null) return;
+            const quotaForm = await showForm({
+                title: 'กำหนดโควต้าวันลา',
+                message: `ปี ${qYear} — ${emp.name}`,
+                icon: 'form',
+                fields: [
+                    { key: 'sick', label: 'ลาป่วย (วัน)', value: currentQ.sick, type: 'number', min: 0 },
+                    { key: 'personal', label: 'ลากิจ (วัน)', value: currentQ.personal, type: 'number', min: 0 },
+                    { key: 'vacation', label: 'ลาพักร้อน (วัน)', value: currentQ.vacation, type: 'number', min: 0 }
+                ]
+            });
+            if (quotaForm === null) return;
+            const sickStr = quotaForm.sick, personalStr = quotaForm.personal, vacationStr = quotaForm.vacation;
 
             setQuotaForYear(emp, qYear, {
                 sick: parseInt(sickStr) || 0,
@@ -2999,7 +3178,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
     }
 
     async function deleteLeave(id) {
-        if (confirm('คุณต้องการยกเลิก/ลบรายการลานี้ใช่หรือไม่?')) {
+        if (await showConfirm('คุณต้องการยกเลิก/ลบรายการลานี้ใช่หรือไม่?', { danger: true })) {
             let leaves = JSON.parse(localStorage.getItem('leaveData')) || [];
             leaves = leaves.filter(leave => String(leave.id) !== String(id));
             localStorage.setItem('leaveData', JSON.stringify(leaves));
@@ -3102,7 +3281,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
     }
 
     async function deleteSaturday(id) {
-        if (confirm('คุณต้องการลบรายการวันหยุดเสาร์นี้ใช่หรือไม่?')) {
+        if (await showConfirm('คุณต้องการลบรายการวันหยุดเสาร์นี้ใช่หรือไม่?', { danger: true })) {
             let satHolidays = JSON.parse(localStorage.getItem('saturdayHolidays')) || [];
             satHolidays = satHolidays.filter(s => String(s.id) !== String(id));
             localStorage.setItem('saturdayHolidays', JSON.stringify(satHolidays));
@@ -3202,7 +3381,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
     }
 
     async function deleteCompany(id) {
-        if (confirm('คุณต้องการลบรายการวันหยุดบริษัทนี้ใช่หรือไม่?')) {
+        if (await showConfirm('คุณต้องการลบรายการวันหยุดบริษัทนี้ใช่หรือไม่?', { danger: true })) {
             let compHolidays = JSON.parse(localStorage.getItem('companyHolidays')) || [];
             compHolidays = compHolidays.filter(c => String(c.id) !== String(id));
             localStorage.setItem('companyHolidays', JSON.stringify(compHolidays));
@@ -4204,6 +4383,172 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
             .observe(document.body, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script id="ui-dialog-js">
+(function () {
+    var ICONS = {
+        success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        error:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6L2.9 19.4h18.2L12 3.6z"/><path d="M12 9.8v4.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+        info:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v6"/><circle cx="12" cy="7.3" r=".7" fill="currentColor"/></svg>',
+        confirm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2a3.1 3.1 0 1 1 4.7 2.6c-1 .7-1.7 1.2-1.7 2.5"/><circle cx="12" cy="17.6" r=".7" fill="currentColor"/></svg>',
+        danger:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6L17.2 7M10.2 11v5.3M13.8 11v5.3"/></svg>',
+        form:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8 4 20z"/><path d="M13.6 7.2l3.2 3.2"/></svg>',
+        approve: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.4 1.7 2.9-.2 1 2.7 2.4 1.7-.9 2.8.9 2.8-2.4 1.7-1 2.7-2.9-.2L12 21.2l-2.4-1.7-2.9.2-1-2.7-2.4-1.7.9-2.8-.9-2.8 2.4-1.7 1-2.7 2.9.2L12 2.8z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/></svg>',
+        save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8 4 20z"/><path d="M13.6 7.2l3.2 3.2"/></svg>',
+        delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6L17.2 7M10.2 11v5.3M13.8 11v5.3"/></svg>',
+        key:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.6"/><path d="M10.6 12.4L19 4M15.5 7.6l2.4 2.4M13.2 9.9l1.8 1.8"/></svg>'
+    };
+    var T = {
+        th: { success: 'สำเร็จ', error: 'เกิดข้อผิดพลาด', warning: 'โปรดทราบ', info: 'แจ้งเตือน', confirm: 'ยืนยันการทำรายการ', danger: 'ยืนยันการลบ', form: 'กรอกข้อมูล', approve: 'อนุมัติสำเร็จ', saved: 'บันทึกสำเร็จ', edit: 'แก้ไขสำเร็จ', delete: 'ลบสำเร็จ', key: 'อัปเดตสิทธิ์/รหัสผ่าน', del: 'ลบทิ้ง', ok: 'ตกลง', cancel: 'ยกเลิก', yes: 'ยืนยัน', save: 'บันทึก' },
+        en: { success: 'Success', error: 'Error', warning: 'Attention', info: 'Notice', confirm: 'Please confirm', danger: 'Confirm deletion', form: 'Enter details', approve: 'Approved', saved: 'Saved', edit: 'Updated', delete: 'Deleted', key: 'Access updated', del: 'Delete', ok: 'OK', cancel: 'Cancel', yes: 'Confirm', save: 'Save' },
+        mm: { success: 'အောင်မြင်ပါသည်', error: 'အမှားဖြစ်ပွားသည်', warning: 'သတိပြုပါ', info: 'အသိပေးချက်', confirm: 'အတည်ပြုပါ', danger: 'ဖျက်ရန် အတည်ပြုပါ', form: 'အချက်အလက်ထည့်ပါ', approve: 'အတည်ပြုပြီး', saved: 'သိမ်းပြီး', edit: 'ပြင်ပြီး', delete: 'ဖျက်ပြီး', key: 'အပ်ဒိတ်ပြီး', del: 'ဖျက်မည်', ok: 'အိုကေ', cancel: 'ပယ်ဖျက်မည်', yes: 'အတည်ပြုမည်', save: 'သိမ်းမည်' }
+    };
+    function tr() { var l = 'th'; try { if (typeof currentLang !== 'undefined' && currentLang) l = currentLang; } catch (e) {} return T[l] || T.th; }
+
+    // ---- จำเสียงล่าสุด (success/error) เพื่อช่วยเดาประเภทของข้อความ ----
+    var lastSnd = { t: '', at: 0 };
+    function hookSound() {
+        var o = window.playAudioNotification;
+        if (typeof o !== 'function' || o.__ui) return;
+        var w = function (type) { lastSnd = { t: type, at: Date.now() }; return o.apply(this, arguments); };
+        w.__ui = true; if (o.__fx) w.__fx = o.__fx;
+        window.playAudioNotification = w;
+    }
+    hookSound();
+
+    function detectType(msg) {
+        var m = String(msg);
+        var type = 'info';
+        if (/ไม่สำเร็จ|ผิดพลาด|ล้มเหลว|ไม่ถูกต้อง|ไม่พบ|invalid|could not|failed|error/i.test(m)) type = 'error';
+        else if (/กรุณา|เฉพาะ\s*Admin|admin only|ไม่มีสิทธิ์|ไม่สามารถ|ถูกใช้งานแล้ว|มีบัญชี|ต้องไม่|already exists|cannot|please/i.test(m)) type = 'warning';
+        else if (/อนุมัติ|approved/i.test(m) && !/รอ\s*(Admin\s*)?อนุมัติ|pending/i.test(m)) type = 'approve';
+        else if (/แก้ไข|อัปเดต|เปลี่ยนสิทธิ์|updated|edited/i.test(m)) type = (/สิทธิ์/.test(m) ? 'key' : 'edit');
+        else if (/ตั้งรหัสผ่านใหม่|รีเซ็ต|password/i.test(m)) type = 'key';
+        else if (/ลบ|deleted/i.test(m) && /เรียบร้อย|สำเร็จ|success/i.test(m)) type = 'delete';
+        else if (/บันทึก|ลงทะเบียน|registration|saved/i.test(m)) type = 'save';
+        else if (/เรียบร้อย|สำเร็จ|successful|success/i.test(m)) type = 'success';
+        var recent = Date.now() - lastSnd.at < 700;
+        if (recent && type === 'info') type = (lastSnd.t === 'error') ? 'error' : (lastSnd.t === 'success' ? 'success' : 'info');
+        return type;
+    }
+    // "ข้อความไทย / English text" → แยกบรรทัดหลัก + บรรทัดรอง
+    function splitBilingual(msg) {
+        var m = String(msg), i = m.indexOf(' / ');
+        if (i > 0) {
+            var a = m.slice(0, i), b = m.slice(i + 3);
+            if (/[\u0E00-\u0E7F\u1000-\u109F]/.test(a) && /^[A-Za-z]/.test(b) && !/[\u0E00-\u0E7F]/.test(b)) return [a, b];
+        }
+        return [m, ''];
+    }
+
+    // ---- คิว: แสดงทีละกล่อง ----
+    var queue = [], busy = false;
+    function enqueue(cfg) { return new Promise(function (res) { cfg.resolve = res; queue.push(cfg); pump(); }); }
+    function pump() { if (busy || !queue.length) return; busy = true; render(queue.shift()); }
+
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+    function render(cfg) {
+        var t = tr(), kind = cfg.kind;
+        var type = cfg.type || (kind === 'alert' ? detectType(cfg.message) : (kind === 'confirm' ? (cfg.danger ? 'danger' : 'confirm') : 'form'));
+        var iconKey = cfg.icon || (type === 'danger' ? 'delete' : type);
+        var prevFocus = document.activeElement;
+
+        var overlay = el('div', 'ui-dlg-overlay');
+        var dlg = el('div', 'ui-dlg ui-dlg-' + type);
+        dlg.setAttribute('role', kind === 'alert' ? 'alertdialog' : 'dialog'); dlg.setAttribute('aria-modal', 'true');
+
+        var head = el('div', 'ui-dlg-head');
+        head.appendChild(el('span', 'ui-dlg-spark s1', '✦')); head.appendChild(el('span', 'ui-dlg-spark s2', '✧')); head.appendChild(el('span', 'ui-dlg-spark s3', '✦'));
+        dlg.appendChild(head);
+        dlg.appendChild(el('div', 'ui-dlg-icon', ICONS[iconKey] || ICONS.info));
+
+        var body = el('div', 'ui-dlg-body');
+        var title = el('h5', 'ui-dlg-title'); title.textContent = cfg.title || (type === 'save' ? t.saved : t[type]) || t.info; body.appendChild(title);
+        var parts = splitBilingual(cfg.message || '');
+        if (parts[0]) { var msg = el('div', 'ui-dlg-msg'); msg.textContent = parts[0]; body.appendChild(msg); }
+        if (parts[1]) { var sub = el('div', 'ui-dlg-sub'); sub.textContent = parts[1]; body.appendChild(sub); }
+
+        var inputs = [];
+        if (kind === 'form') {
+            var box = el('div', 'ui-dlg-fields');
+            (cfg.fields || []).forEach(function (f, i) {
+                var wrap = el('div'), id = 'uiDlgF' + Date.now() + '_' + i;
+                if (f.label) { var lb = el('label'); lb.setAttribute('for', id); lb.textContent = f.label; wrap.appendChild(lb); }
+                var inp = el('input'); inp.id = id; inp.type = f.type || 'text'; inp.value = (f.value == null ? '' : f.value);
+                if (f.min != null) inp.min = f.min; if (f.max != null) inp.max = f.max; if (f.placeholder) inp.placeholder = f.placeholder;
+                inp.autocomplete = 'off'; wrap.appendChild(inp); box.appendChild(wrap); inputs.push({ key: f.key, node: inp });
+            });
+            body.appendChild(box);
+        }
+        dlg.appendChild(body);
+
+        var actions = el('div', 'ui-dlg-actions');
+        var okBtn = el('button', 'ui-dlg-btn primary'); okBtn.type = 'button';
+        okBtn.textContent = cfg.okText || (kind === 'alert' ? t.ok : (kind === 'form' ? t.save : (type === 'danger' ? t.del : t.yes)));
+        var cancelBtn = null;
+        if (kind !== 'alert') { cancelBtn = el('button', 'ui-dlg-btn ghost'); cancelBtn.type = 'button'; cancelBtn.textContent = cfg.cancelText || t.cancel; actions.appendChild(cancelBtn); }
+        actions.appendChild(okBtn);
+        dlg.appendChild(actions);
+
+        // ข้อความ "สำเร็จ" ปิดเองอัตโนมัติ (เลื่อนเมาส์ค้างไว้เพื่อหยุดเวลา)
+        var bar = null;
+        if (kind === 'alert' && type === 'success') {
+            bar = el('div', 'ui-dlg-bar'); bar.style.setProperty('--auto', (cfg.auto || 3.4) + 's'); dlg.appendChild(bar);
+        }
+
+        overlay.appendChild(dlg); document.body.appendChild(overlay);
+
+        var done = false;
+        function finish(val) {
+            if (done) return; done = true;
+            document.removeEventListener('keydown', onKey, true);
+            overlay.classList.add('closing');
+            setTimeout(function () {
+                overlay.remove();
+                try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
+                cfg.resolve(val); busy = false; pump();
+            }, 190);
+        }
+        function collect() { var o = {}; inputs.forEach(function (i) { o[i.key] = i.node.value; }); return o; }
+        function accept() { finish(kind === 'alert' ? undefined : (kind === 'confirm' ? true : collect())); }
+        function dismiss() { finish(kind === 'alert' ? undefined : (kind === 'confirm' ? false : null)); }
+        function onKey(e) {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismiss(); }
+            else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.stopPropagation(); accept(); }
+            else if (e.key === 'Tab') {   // ให้โฟกัสวนอยู่ในกล่อง
+                var f = dlg.querySelectorAll('button, input'); if (!f.length) return;
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        }
+        document.addEventListener('keydown', onKey, true);
+        okBtn.addEventListener('click', accept);
+        if (cancelBtn) cancelBtn.addEventListener('click', dismiss);
+        if (kind === 'alert') overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) accept(); });
+        if (bar) bar.addEventListener('animationend', accept);
+
+        setTimeout(function () {
+            if (inputs.length) { inputs[0].node.focus(); try { inputs[0].node.select(); } catch (e) {} } else okBtn.focus();
+        }, 60);
+    }
+
+    // ---- API ----
+    window.showAlert = function (message, opts) { opts = opts || {}; return enqueue({ kind: 'alert', message: String(message == null ? '' : message), type: opts.type, title: opts.title, icon: opts.icon, okText: opts.okText, auto: opts.auto }); };
+    window.showConfirm = function (message, opts) { opts = opts || {}; return enqueue({ kind: 'confirm', message: String(message == null ? '' : message), danger: !!opts.danger, title: opts.title, icon: opts.icon, okText: opts.okText, cancelText: opts.cancelText }); };
+    window.showForm = function (cfg) { cfg = cfg || {}; return enqueue({ kind: 'form', message: cfg.message || '', title: cfg.title, icon: cfg.icon, fields: cfg.fields || [], okText: cfg.okText, cancelText: cfg.cancelText }); };
+    window.showPrompt = function (message, defaultValue, opts) {
+        opts = opts || {};
+        return window.showForm({ message: message, title: opts.title, icon: opts.icon || 'form', okText: opts.okText, cancelText: opts.cancelText,
+            fields: [{ key: 'v', label: '', value: defaultValue, type: opts.type || 'text' }] }).then(function (r) { return r === null ? null : r.v; });
+    };
+    // alert() เดิมทุกจุดในระบบ → ใช้กล่องใหม่อัตโนมัติ
+    window.alert = function (msg) { window.showAlert(msg); };
 })();
 </script>
 </body>
