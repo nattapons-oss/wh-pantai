@@ -799,6 +799,22 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
 [data-bs-theme="dark"] .ui-dlg-icon { background: color-mix(in srgb, var(--c2) 18%, #0e1c12); color: var(--c2); box-shadow: none; }
 @media (max-width: 480px) { .ui-dlg { max-width: 92vw; } .ui-dlg-btn { max-width: none; } }
 </style>
+<style id="admin-name-css">
+/* Admin: ชื่อ-นามสกุลแยก 2 บรรทัด อ่านเต็มคำ */
+td.adm-name { min-width: 120px; text-align: left; line-height: 1.35; }
+td.adm-name span { display: block; white-space: nowrap; }
+</style>
+<style id="logout-btn-css">
+/* ปุ่มออกจากระบบ: แดงเข้มอมชมพู ทรงเหลี่ยมมน เรียบ */
+#btnLogout {
+    padding: .4rem 1rem; border: 0; border-bottom: 3px solid #881337; border-radius: 8px;
+    background: #be123c; color: #fff; font-weight: 700; font-size: .84rem; letter-spacing: .3px;
+    box-shadow: none; transition: background .15s, transform .1s, border-color .15s;
+}
+#btnLogout:hover { background: #e11d48; border-bottom-color: #9f1239; color: #fff; }
+#btnLogout:active { transform: translateY(2px); border-bottom-width: 1px; }
+#btnLogout:focus-visible { outline: 2px solid #fda4af; outline-offset: 2px; }
+</style>
 </head>
 <body>
 
@@ -3392,6 +3408,15 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
         }
     }
 
+    // Admin เท่านั้น: ชื่อ/นามสกุลแยก 2 บรรทัด (ไม่ตัดกลางชื่อ) — User เห็นเหมือนเดิม
+    function adminNameCell(name) {
+        const n = String(name == null ? '' : name).trim();
+        if (!(currentUser && currentUser.role === 'admin')) return `<td class="fw-bold">${n}</td>`;
+        const i = n.search(/\s/);
+        if (i < 0) return `<td class="fw-bold adm-name">${n}</td>`;
+        return `<td class="fw-bold adm-name"><span>${n.slice(0, i)}</span><span>${n.slice(i).trim()}</span></td>`;
+    }
+
     function loadLeaves() {
         let leaves = JSON.parse(localStorage.getItem('leaveData')) || [];
         let satHolidays = JSON.parse(localStorage.getItem('saturdayHolidays')) || [];
@@ -3439,7 +3464,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
                             <td class="text-center fw-bold">${idx + 1}</td>
                             <td>${leaveCreatedCell(leave)}</td>
                             <td><img src="${empAvatar}" alt="${leave.empName}" class="table-avatar shadow-sm"></td>
-                            <td class="fw-bold">${leave.empName}</td>
+                            ${adminNameCell(leave.empName)}
                             <td>${typeBadge}</td>
                             <td>${formatDateDisplay(leave.startDate)}</td>
                             <td>${formatDateDisplay(leave.endDate)}</td>
@@ -3675,7 +3700,7 @@ body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
                         <tr>
                             <td class="text-center fw-bold">${idx + 1}</td>
                             <td>${leaveCreatedCell(l)}</td>
-                            <td class="fw-bold">${l.empName}</td>
+                            ${adminNameCell(l.empName)}
                             <td>${typeBadge}</td>
                             <td>${formatDateDisplay(l.startDate)}</td>
                             <td>${formatDateDisplay(l.endDate)}</td>
