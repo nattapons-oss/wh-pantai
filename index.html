@@ -815,6 +815,10 @@ td.adm-name span { display: block; white-space: nowrap; }
 #btnLogout:active { transform: translateY(2px); border-bottom-width: 1px; }
 #btnLogout:focus-visible { outline: 2px solid #fda4af; outline-offset: 2px; }
 </style>
+<style id="nav-name-css">
+#currentUserNameDisplay { display: inline-block; max-width: 220px; line-height: 1.25; text-align: left; }
+#currentUserNameDisplay .nav-nm { display: inline-block; white-space: nowrap; }
+</style>
 </head>
 <body>
 
@@ -2367,7 +2371,7 @@ td.adm-name span { display: block; white-space: nowrap; }
         document.getElementById('mainContent').classList.remove('d-none');
 
         document.getElementById('userRoleBadge').innerText = String(currentUser.role || 'user').toUpperCase();
-        document.getElementById('currentUserNameDisplay').innerText = `(${currentUser.fullName})`;
+        setNavUserName(currentUser.fullName);
         
         const avatarSrc = currentUser.avatar || defaultAvatar;
         document.getElementById('navAvatar').src = avatarSrc;
@@ -2479,7 +2483,7 @@ td.adm-name span { display: block; white-space: nowrap; }
 
         syncToCloud();
         const avatarSrc = currentUser.avatar || defaultAvatar;
-        document.getElementById('currentUserNameDisplay').innerText = `(${currentUser.fullName})`;
+        setNavUserName(currentUser.fullName);
         document.getElementById('navAvatar').src = avatarSrc;
         document.getElementById('formUserAvatar').src = avatarSrc;
         document.getElementById('formUserDisplayName').value = `${currentUser.fullName} (${currentUser.dept || 'WH Pantai'})`;
@@ -2492,6 +2496,16 @@ td.adm-name span { display: block; white-space: nowrap; }
         loadEmployees();
         loadLeaves();
     });
+
+    // ชื่อบนแถบเมนู: ไม่มีวงเล็บ / ถ้าบรรทัดเดียวไม่พอ ให้ชื่อกับนามสกุลแยกบรรทัด
+    function setNavUserName(name) {
+        const el = document.getElementById('currentUserNameDisplay');
+        if (!el) return;
+        const parts = String(name || '').trim().split(/\s+/);
+        const first = parts.shift() || '';
+        const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        el.innerHTML = `<span class="nav-nm">${esc(first)}</span>` + (parts.length ? ` <span class="nav-nm">${esc(parts.join(' '))}</span>` : '');
+    }
 
     function logout() {
         currentUser = null;
@@ -2850,7 +2864,7 @@ td.adm-name span { display: block; white-space: nowrap; }
         if (touchedUser && currentUser && oldUsername && String(oldUsername).toLowerCase() === String(currentUser.username).toLowerCase()) {
             currentUser = touchedUser;
             const av = currentUser.avatar || defaultAvatar;
-            document.getElementById('currentUserNameDisplay').innerText = `(${currentUser.fullName})`;
+            setNavUserName(currentUser.fullName);
             document.getElementById('navAvatar').src = av;
             document.getElementById('profAvatarPreview').src = av;
             document.getElementById('formUserAvatar').src = av;
