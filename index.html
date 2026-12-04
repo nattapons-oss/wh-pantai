@@ -547,45 +547,146 @@ html:not(.fx-on) #fxToggle { opacity:.55; filter:grayscale(.7); }
 </style>
 
 <style id="theme-seg-css">
-/* ===== สวิตช์โหมดสว่าง ☀️ / โหมดมืด 🌙 แบบแท็บคลิก ===== */
+/* ===== สวิตช์โหมดสว่าง ☀️ / โหมดมืด 🌙 แบบท้องฟ้า (กลางวัน-กลางคืน) ===== */
 .theme-seg {
-    position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
-    width: 76px; height: 38px; padding: 0; border-radius: 999px; box-sizing: border-box;
-    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.38);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,.18); transition: background .3s, border-color .3s;
+    position: relative; display: inline-block; flex-shrink: 0; overflow: hidden; vertical-align: middle;
+    width: 88px; height: 38px; padding: 0; border-radius: 999px; box-sizing: border-box;
+    background: linear-gradient(90deg, #cfe5ff 0%, #8fc5ff 55%, #6aaeff 100%);   /* ฟ้ากลางวัน */
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: inset 0 2px 7px rgba(0,40,100,.28), 0 1px 3px rgba(0,0,0,.18);
+    cursor: pointer; isolation: isolate;
 }
-.theme-seg::before {                       /* ตัวเลื่อนวงกลม */
-    content: ""; position: absolute; top: 3px; left: 3px; width: 34px; height: 30px; border-radius: 999px;
-    background: linear-gradient(135deg, #ffe066, #ffb703);
-    box-shadow: 0 3px 10px rgba(255,183,3,.55), 0 0 0 1px rgba(255,255,255,.35) inset;
-    transition: transform .35s cubic-bezier(.3,1.3,.5,1), background .3s, box-shadow .3s;
+.theme-seg > span { position: absolute; pointer-events: none; }
+
+/* ฟ้ากลางคืน (ค่อยๆ ซ้อนขึ้นมา) */
+.theme-seg .seg-night {
+    inset: 0; border-radius: inherit; z-index: 0; opacity: 0; transition: opacity .5s ease;
+    background: linear-gradient(135deg, #3a4560 0%, #1d2536 55%, #121828 100%);
 }
-html[data-bs-theme="dark"] .theme-seg::before {
-    transform: translateX(34px);
-    background: linear-gradient(135deg, #3b4a66, #1c2536);
-    box-shadow: 0 3px 10px rgba(0,0,0,.5), 0 0 0 1px rgba(205,230,84,.35) inset;
+html[data-bs-theme="dark"] .theme-seg .seg-night { opacity: 1; }
+
+/* ดวงดาว */
+.theme-seg .seg-stars {
+    inset: 0; z-index: 1; opacity: 0; transform: translateY(-10px);
+    transition: opacity .5s ease .1s, transform .5s ease .1s;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2238%22 viewBox=%220 0 64 38%22%3E%3Cpath fill=%22white%22 fill-opacity=%221%22 d=%22M9 5.4 L9.648 8.352 L12.6 9 L9.648 9.648 L9 12.6 L8.352 9.648 L5.4 9 L8.352 8.352Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.9%22 d=%22M22 23.4 L22.468 25.532 L24.6 26 L22.468 26.468 L22 28.6 L21.532 26.468 L19.4 26 L21.532 25.532Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%221%22 d=%22M33 6.6 L33.792 10.208 L37.4 11 L33.792 11.792 L33 15.4 L32.208 11.792 L28.6 11 L32.208 10.208Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.9%22 d=%22M44 25 L44.54 27.46 L47 28 L44.54 28.54 L44 31 L43.46 28.54 L41 28 L43.46 27.46Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.8%22 d=%22M16 16.2 L16.324 17.676 L17.8 18 L16.324 18.324 L16 19.8 L15.676 18.324 L14.2 18 L15.676 17.676Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%221%22 d=%22M52 7.4 L52.468 9.532 L54.6 10 L52.468 10.468 L52 12.6 L51.532 10.468 L49.4 10 L51.532 9.532Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.7%22 d=%22M27 29.2 L27.324 30.676 L28.8 31 L27.324 31.324 L27 32.8 L26.676 31.324 L25.2 31 L26.676 30.676Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.85%22 d=%22M39 18 L39.36 19.64 L41 20 L39.36 20.36 L39 22 L38.64 20.36 L37 20 L38.64 19.64Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.7%22 d=%22M58 23 L58.36 24.64 L60 25 L58.36 25.36 L58 27 L57.64 25.36 L56 25 L57.64 24.64Z%22/%3E%3Cpath fill=%22white%22 fill-opacity=%220.7%22 d=%22M6 26.2 L6.324 27.676 L7.8 28 L6.324 28.324 L6 29.8 L5.676 28.324 L4.2 28 L5.676 27.676Z%22/%3E%3C/svg%3E") 0 0 / 64px 38px no-repeat;
 }
+html[data-bs-theme="dark"] .theme-seg .seg-stars { opacity: 1; transform: none; animation: segTwinkle 3.4s ease-in-out infinite .6s; }
+@keyframes segTwinkle { 0%,100% { filter: brightness(1); } 50% { filter: brightness(.55); } }
+
+/* ตัวเลื่อน: ดวงอาทิตย์ → ดวงจันทร์ */
+.theme-seg .seg-knob {
+    top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%; z-index: 2;
+    transition: transform .5s cubic-bezier(.3,1.25,.5,1);
+}
+.theme-seg .seg-knob::before, .theme-seg .seg-knob::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity .4s ease, box-shadow .4s ease;
+}
+.theme-seg .seg-knob::before {                       /* ดวงอาทิตย์ */
+    background: radial-gradient(circle at 35% 30%, #ffd98a, #ffad4d 70%, #ff9a3c);
+    box-shadow: 0 0 0 4px rgba(255,185,90,.22), 0 0 14px 4px rgba(255,170,60,.65);
+}
+.theme-seg .seg-knob::after {                        /* พระจันทร์เสี้ยว */
+    opacity: 0; inset: 1px; background: transparent; transform: rotate(-12deg);
+    box-shadow: inset -9px -5px 0 0 #eef0fb;
+    filter: drop-shadow(0 0 5px rgba(215,225,255,.55));
+}
+html[data-bs-theme="dark"] .theme-seg .seg-knob { transform: translateX(50px); }
+html[data-bs-theme="dark"] .theme-seg .seg-knob::before { opacity: 0; }
+html[data-bs-theme="dark"] .theme-seg .seg-knob::after  { opacity: 1; }
+.theme-seg:hover .seg-knob { filter: brightness(1.06); }
+
+/* แสงวูบวาบของดวงอาทิตย์ / พระจันทร์ */
+html[data-bs-theme="light"] .theme-seg .seg-knob::before { animation: segSunGlow 2.6s ease-in-out infinite; }
+html[data-bs-theme="dark"]  .theme-seg .seg-knob::after  { animation: segMoonGlow 3.2s ease-in-out infinite; }
+@keyframes segSunGlow {
+    0%,100% { box-shadow: 0 0 0 3px rgba(255,185,90,.18), 0 0 10px 2px rgba(255,170,60,.45); filter: brightness(1); }
+    35%     { box-shadow: 0 0 0 6px rgba(255,200,110,.30), 0 0 20px 7px rgba(255,175,60,.85); filter: brightness(1.12); }
+    55%     { box-shadow: 0 0 0 4px rgba(255,190,100,.22), 0 0 13px 3px rgba(255,170,60,.55); filter: brightness(1.03); }
+    75%     { box-shadow: 0 0 0 7px rgba(255,200,110,.32), 0 0 22px 8px rgba(255,180,70,.9);  filter: brightness(1.15); }
+}
+@keyframes segMoonGlow {
+    0%,100% { filter: drop-shadow(0 0 3px rgba(215,225,255,.35)); }
+    40%     { filter: drop-shadow(0 0 9px rgba(225,232,255,.95)) brightness(1.06); }
+    65%     { filter: drop-shadow(0 0 5px rgba(215,225,255,.55)); }
+}
+
+/* ก้อนเมฆ (อยู่หน้าดวงอาทิตย์ แล้วเลื่อนลงเมื่อเป็นโหมดมืด) */
+.theme-seg .seg-clouds {
+    left: 0; right: 0; bottom: 0; top: 0; z-index: 3;
+    transition: transform .55s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+    background:
+        radial-gradient(circle at 14px 37px, #fff 0 9px, transparent 9.6px),
+        radial-gradient(circle at 27px 38px, #fff 0 9px, transparent 9.6px),
+        radial-gradient(circle at 39px 36px, #fff 0 8px, transparent 8.6px),
+        radial-gradient(circle at 53px 37px, #fff 0 10px, transparent 10.6px),
+        radial-gradient(circle at 67px 36px, #fff 0 9px, transparent 9.6px),
+        radial-gradient(circle at 79px 36px, #fff 0 10px, transparent 10.6px),
+        radial-gradient(circle at 89px 35px, #fff 0 9px, transparent 9.6px),
+        radial-gradient(circle at 48px 28px, #e8f3ff 0 7px, transparent 7.6px),
+        radial-gradient(circle at 60px 25px, #e8f3ff 0 8px, transparent 8.6px),
+        radial-gradient(circle at 72px 22px, #e8f3ff 0 8px, transparent 8.6px),
+        radial-gradient(circle at 83px 23px, #e8f3ff 0 7px, transparent 7.6px),
+        radial-gradient(circle at 20px 31px, #e8f3ff 0 6px, transparent 6.6px),
+        radial-gradient(circle at 32px 30px, #e8f3ff 0 6px, transparent 6.6px),
+        radial-gradient(circle at 75px 8px, #f4f9ff 0 4px, transparent 4.6px),
+        radial-gradient(circle at 81px 8px, #f4f9ff 0 5px, transparent 5.6px),
+        radial-gradient(circle at 87px 10px, #f4f9ff 0 4px, transparent 4.6px);
+    filter: drop-shadow(0 -1px 2px rgba(80,140,220,.25));
+}
+html[data-bs-theme="dark"] .theme-seg .seg-clouds { transform: translateY(120%); opacity: 0; }
+
+/* ปุ่มกด (โปร่งใส ใช้รับคลิก/คีย์บอร์ด/screen reader) */
 .theme-seg .seg-btn {
-    position: relative; z-index: 1; flex: 1 1 0; height: 100%; padding: 0; border: 0; background: transparent;
-    display: grid; place-items: center; cursor: pointer; font-size: 15px; line-height: 1;
-    color: rgba(255,255,255,.75); border-radius: 999px; transition: color .25s, transform .25s;
+    position: relative; z-index: 5; float: left; width: 50%; height: 100%; padding: 0; border: 0;
+    background: transparent; font-size: 0; color: transparent; cursor: pointer; border-radius: 999px;
 }
-.theme-seg .seg-btn:hover { transform: scale(1.12); }
-.theme-seg .seg-btn:focus-visible { outline: 2px solid #f2fc4a; outline-offset: 1px; }
-/* ไอคอนที่กำลังเลือก */
-html[data-bs-theme="light"] .theme-seg .seg-light { color: #fff; text-shadow: 0 0 8px rgba(255,140,0,.9); }
-html[data-bs-theme="light"] .theme-seg .seg-light i { animation: segSun 14s linear infinite; }
-html[data-bs-theme="dark"]  .theme-seg .seg-dark  { color: #fde68a; text-shadow: 0 0 8px rgba(253,230,138,.9); }
-html[data-bs-theme="dark"]  .theme-seg .seg-dark i { animation: segMoon 3.2s ease-in-out infinite; }
-@keyframes segSun  { to { transform: rotate(360deg); } }
-@keyframes segMoon { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+.theme-seg .seg-btn i { display: none; }
+.theme-seg .seg-btn:focus-visible { outline: 2px solid #f2fc4a; outline-offset: -3px; }
+html[data-bs-theme="dark"] .theme-seg { border-color: rgba(205,230,84,.4); box-shadow: inset 0 2px 8px rgba(0,0,0,.6), 0 1px 3px rgba(0,0,0,.35); }
 
 /* สวิตช์ลอยบนหน้า Login (ซ่อนเมื่อล็อกอินแล้ว เพราะมีในแถบเมนู) */
 .theme-seg.theme-float { position: fixed; top: 14px; right: 14px; z-index: 1040; display: none;
-    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45); color: inherit;
-    box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 2px 6px rgba(0,0,0,.15); }
-body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-flex; }
-[data-bs-theme="dark"] .theme-seg.theme-float { background: rgba(10,20,14,.55); border-color: rgba(205,230,84,.35); }
+    box-shadow: 0 8px 24px rgba(0,0,0,.28), inset 0 2px 7px rgba(0,40,100,.28); }
+body:has(#mainNav.d-none) .theme-seg.theme-float { display: inline-block; }
+</style>
+
+<style id="sky-light-css">
+/* ===== (เฉพาะหน้าล็อกอิน/สมัครสมาชิก) แสงฟุ้งส่องลงมาที่พื้นหลัง: โหมดสว่าง = แสงอาทิตย์ (ซ้ายบน) / โหมดมืด = แสงจันทร์ (ขวาบน) ===== */
+html::before, html::after {
+    content: ""; position: fixed; top: 0; width: 140vmax; height: 140vmax; z-index: -1;   /* อยู่หลังเนื้อหา: แสงผ่านด้านหลังการ์ด ไม่ทับหน้าล็อกอิน */
+    pointer-events: none; opacity: 0; transition: opacity .8s ease;
+}
+/* ---- แสงอาทิตย์ (ฟุ้งนุ่มๆ) ---- */
+html::before {
+    left: 0; transform-origin: 0 0;
+    background:
+        radial-gradient(circle at 0 0, rgba(255,240,175,.80) 0, rgba(255,222,120,.50) 5%, rgba(255,210,100,.28) 12%, rgba(255,205,95,.13) 24%, rgba(255,205,95,.05) 38%, transparent 55%),
+        radial-gradient(ellipse 60% 38% at 0 0, rgba(255,226,140,.22), transparent 70%),
+        radial-gradient(ellipse 38% 60% at 0 0, rgba(255,226,140,.18), transparent 70%);
+}
+html[data-bs-theme="light"]::before { opacity: 1; animation: skySun 8s ease-in-out infinite; }
+@keyframes skySun {
+    0%,100% { transform: scale(1);    filter: brightness(1); }
+    50%     { transform: scale(1.07); filter: brightness(1.12); }
+}
+/* ---- แสงจันทร์ (ฟุ้งนุ่มๆ) ---- */
+html::after {
+    right: 0; transform-origin: 100% 0;
+    background:
+        radial-gradient(circle at 100% 0, rgba(228,238,255,.62) 0, rgba(200,218,255,.36) 5%, rgba(180,203,255,.18) 13%, rgba(170,195,255,.08) 26%, rgba(170,195,255,.03) 40%, transparent 56%),
+        radial-gradient(ellipse 62% 36% at 100% 0, rgba(190,210,255,.14), transparent 70%),
+        radial-gradient(ellipse 36% 62% at 100% 0, rgba(190,210,255,.12), transparent 70%);
+}
+html[data-bs-theme="dark"]::after { opacity: 1; animation: skyMoon 10s ease-in-out infinite; }
+@keyframes skyMoon {
+    0%,100% { transform: scale(1);    filter: brightness(.92); }
+    50%     { transform: scale(1.06); filter: brightness(1.12); }
+}
+/* แสดงแสงเฉพาะหน้าล็อกอิน / สมัครสมาชิก (ตอนที่แถบเมนูยังซ่อนอยู่) — เข้าสู่ระบบแล้วจะไม่มีแสง */
+html:not(:has(#mainNav.d-none))::before, html:not(:has(#mainNav.d-none))::after { display: none !important; }
+@media (prefers-reduced-motion: reduce) { html::before, html::after { animation: none !important; } }
+@media print { html::before, html::after { display: none !important; } }
 </style>
 
 <style id="nav-center-css">
@@ -823,7 +924,7 @@ td.adm-name span { display: block; white-space: nowrap; }
 <body>
 
 <!-- ปุ่มสลับโทนสว่าง/มืด (หน้า Login) -->
-<div class="theme-seg theme-float" role="tablist" aria-label="Light or dark theme"><button type="button" class="seg-btn seg-light" role="tab" onclick="setTheme('light')" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="setTheme('dark')" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
+<div class="theme-seg theme-float" role="tablist" aria-label="Light or dark theme"><span class="seg-night"></span><span class="seg-stars"></span><span class="seg-knob"></span><span class="seg-clouds"></span><button type="button" class="seg-btn seg-light" role="tab" onclick="toggleTheme()" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="toggleTheme()" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
 
 <!-- 1. หน้า Auth -->
 <div id="authContainer" class="container">
@@ -931,7 +1032,7 @@ td.adm-name span { display: block; white-space: nowrap; }
                 <img id="navAvatar" src="" alt="Avatar" class="nav-avatar" onclick="openProfileModal()" title="แก้ไขโปรไฟล์">
                 <span class="badge bg-warning text-dark px-3 py-2" id="userRoleBadge">User</span>
                 <span class="text-white small fw-bold cursor-pointer" id="currentUserNameDisplay" onclick="openProfileModal()"></span>
-                <div class="theme-seg ms-2" role="tablist" aria-label="Light or dark theme"><button type="button" class="seg-btn seg-light" role="tab" onclick="setTheme('light')" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="setTheme('dark')" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
+                <div class="theme-seg ms-2" role="tablist" aria-label="Light or dark theme"><span class="seg-night"></span><span class="seg-stars"></span><span class="seg-knob"></span><span class="seg-clouds"></span><button type="button" class="seg-btn seg-light" role="tab" onclick="toggleTheme()" title="โหมดสว่าง / Light" aria-label="Light mode"><i class="fa-solid fa-sun"></i></button><button type="button" class="seg-btn seg-dark" role="tab" onclick="toggleTheme()" title="โหมดมืด / Dark" aria-label="Dark mode"><i class="fa-solid fa-moon"></i></button></div>
                 <button class="btn btn-outline-light btn-sm ms-2 lang-btn-label" onclick="toggleLanguage()">TH</button>
                 <button class="btn btn-danger btn-sm" onclick="logout()" id="btnLogout">ออกจากระบบ</button>
             </div>
@@ -1003,7 +1104,7 @@ td.adm-name span { display: block; white-space: nowrap; }
         <div class="card shadow-sm">
             <div class="card-header card-header-dashboard p-3">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h4 class="mb-0 fw-bold" id="upcomingTitle">Dashboard ลางาน</h4>
+                    <h4 class="mb-0 fw-bold" id="upcomingTitle">Dashboard</h4>
                     <span class="badge bg-white text-dark px-3 py-2 shadow-sm" id="txtCurrentDateInfo"></span>
                 </div>
             </div>
@@ -1999,7 +2100,7 @@ td.adm-name span { display: block; white-space: nowrap; }
             mySummaryTitle: "สรุปสถิติการลาของฉัน", statMySick: "ลาป่วย (ใช้ไป/โควต้า)", statMyPersonal: "ลากิจ (ใช้ไป/โควต้า)", statMyVacation: "ลาพักร้อน (ใช้ไป/โควต้า)",
             myHistoryTitle: "ประวัติการลาของคุณ", thMyType: "ประเภท", thMyStart: "เริ่มวันที่", thMyEnd: "ถึงวันที่", thMyDays: "จำนวน (วัน)", thMyReason: "เหตุผล", thMyStatus: "สถานะ", thMyActions: "จัดการ",
             profileTitle: "แก้ไขข้อมูลส่วนตัว", lblProfUsername: "ชื่อผู้ใช้", lblProfFullName: "ชื่อ-นามสกุล", lblProfPhone: "เบอร์โทรศัพท์", lblProfDept: "แผนก", btnSaveProfile: "บันทึกการแก้ไข", lblUploadImage: "📷 อัปโหลดรูปโปรไฟล์",
-            upcomingTitle: "Dashboard ลางาน", upcomingDesc: "* แสดงเฉพาะรายการที่ยังไม่ถึงกำหนดหรือกำลังอยู่ในช่วงลาเท่านั้น",
+            upcomingTitle: "Dashboard", upcomingDesc: "* แสดงเฉพาะรายการที่ยังไม่ถึงกำหนดหรือกำลังอยู่ในช่วงลาเท่านั้น",
             lblDashTabLeave: "ตารางลางาน", lblDashTabSaturday: "วันหยุดประจำวันเสาร์", lblDashTabCompany: "วันหยุดบริษัทประจำปี", btnGoAddSat: "เพิ่มวันหยุดเสาร์", btnGoAddComp: "เพิ่มวันหยุดบริษัท",
             thUpImg: "รูป", thUpName: "พนักงาน", thUpType: "ประเภท", thUpStart: "เริ่มวันที่", thUpEnd: "ถึงวันที่", thUpDays: "จำนวน (วัน)", thUpReason: "เหตุผล", thUpStatus: "สถานะ", thUpAction: "จัดการ (Admin)",
             satTableTitle: "รายการวันหยุดประจำวันเสาร์", thSatStartDate: "วันที่หยุด", thSatUser: "ชื่อ", thSatTitle: "รายละเอียดวันหยุด", thSatDays: "จำนวนวัน", thSatAction: "จัดการ",
