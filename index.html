@@ -1268,7 +1268,8 @@ td.adm-name span { display: block; white-space: nowrap; }
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label text-secondary fw-semibold" id="lblLeaveDays">จำนวนวันลา</label>
-                                <input type="number" class="form-control" id="leaveDays" min="0.5" step="0.5" placeholder="จำนวนวัน" required>
+                                <input type="number" class="form-control" id="leaveDays" min="0.25" step="0.25" placeholder="จำนวนวัน" required>
+                                <div class="form-text" id="leaveDaysHint" style="font-size:.78rem;">ลากิจ/ลาป่วย คีย์ได้ละเอียดถึง 0.25 วัน</div>
                             </div>
                         </div>
                         <div class="mb-4">
@@ -2196,6 +2197,27 @@ td.adm-name span { display: block; white-space: nowrap; }
             return parseFloat(leave.customDays);
         }
         return calculateDays(leave.startDate, leave.endDate);
+    }
+
+    // ลากิจ/ลาป่วย คีย์ได้ทีละ 0.25 วัน | ลาพักร้อน คีย์ได้ทีละ 0.5 วัน
+    function getLeaveDayStep(type) {
+        return (type === 'sick' || type === 'personal') ? 0.25 : 0.5;
+    }
+    function isValidLeaveDays(type, days) {
+        const step = getLeaveDayStep(type);
+        if (isNaN(days) || days < step) return false;
+        return Math.abs(days / step - Math.round(days / step)) < 1e-9;
+    }
+    function updateLeaveDaysStep() {
+        const type = document.getElementById('leaveType').value;
+        const step = getLeaveDayStep(type);
+        const inp = document.getElementById('leaveDays');
+        inp.step = step;
+        inp.min = step;
+        const hint = document.getElementById('leaveDaysHint');
+        if (hint) hint.innerText = step === 0.25
+            ? 'ลากิจ/ลาป่วย คีย์ได้ละเอียดถึง 0.25 วัน'
+            : 'ลาพักร้อน คีย์ได้ทีละ 0.5 วัน';
     }
 
     function autoCalculateLeaveDays() {
@@ -3211,6 +3233,9 @@ td.adm-name span { display: block; white-space: nowrap; }
         }
     }
 
+    document.getElementById('leaveType').addEventListener('change', updateLeaveDaysStep);
+    updateLeaveDaysStep();
+
     document.getElementById('leaveForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const empName = currentUser.fullName;
@@ -3227,6 +3252,15 @@ td.adm-name span { display: block; white-space: nowrap; }
 
         if(isNaN(daysInput) || daysInput <= 0) {
             daysInput = calculateDays(startRaw, endRaw);
+        }
+
+        const selType = document.getElementById('leaveType').value;
+        if (!isValidLeaveDays(selType, daysInput)) {
+            playAudioNotification('error');
+            alert(getLeaveDayStep(selType) === 0.25
+                ? 'จำนวนวันลาต้องเป็นทวีคูณของ 0.25 วัน (เช่น 0.25, 0.5, 0.75, 1)'
+                : 'ลาพักร้อนคีย์ได้ทีละ 0.5 วันเท่านั้น (เช่น 0.5, 1, 1.5) — ส่วน 0.25 วัน ใช้ได้เฉพาะลากิจและลาป่วย');
+            return;
         }
 
         let leaves = JSON.parse(localStorage.getItem('leaveData')) || [];
@@ -3276,6 +3310,7 @@ td.adm-name span { display: block; white-space: nowrap; }
         if (leave) {
             document.getElementById('editingLeaveId').value = leave.id;
             document.getElementById('leaveType').value = leave.leaveType;
+            updateLeaveDaysStep();
             
             startPicker.setDate(formatDateDisplay(leave.startDate));
             endPicker.setDate(formatDateDisplay(leave.endDate));
@@ -3296,6 +3331,7 @@ td.adm-name span { display: block; white-space: nowrap; }
         document.getElementById('leaveForm').reset();
         document.getElementById('editingLeaveId').value = '';
         document.getElementById('leaveDays').value = '';
+        updateLeaveDaysStep();
         startPicker.clear();
         endPicker.clear();
 
