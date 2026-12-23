@@ -939,6 +939,13 @@ td.adm-name span { display: block; white-space: nowrap; }
 #currentUserNameDisplay { display: inline-block; max-width: 220px; line-height: 1.25; text-align: left; }
 #currentUserNameDisplay .nav-nm { display: inline-block; white-space: nowrap; }
 </style>
+<style id="no-caret-css">
+/* ซ่อน Text Cursor ตามข้อความ/เมนู/ปุ่ม (ช่องกรอกข้อมูลยังแสดงตามปกติ) */
+body { caret-color: transparent; }
+input, textarea, [contenteditable="true"] { caret-color: auto; }
+/* กันคลิกแล้วเกิดแถบคลุมข้อความบนเมนูและปุ่ม */
+.navbar, .nav-link, .btn, .badge, .card-header { -webkit-user-select: none; user-select: none; }
+</style>
 </head>
 <body>
 
